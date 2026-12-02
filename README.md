@@ -1,97 +1,370 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# Product & Inventory Management App
 
-# Getting Started
+A React Native mobile application for managing products and inventory. This project was developed as part of a technical assessment to demonstrate practical mobile application development, API integration, state management, reusable components, form validation, and business logic.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+## 1. Project Overview
 
-## Step 1: Start Metro
+The Product & Inventory Management application provides a simple interface for managing product information, monitoring stock levels, and viewing inventory movement history.
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+The application integrates with a custom REST API and uses Redux Toolkit for centralized state management.
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+**Key objectives:**
+- Implement complete product CRUD operations.
+- Display dashboard summaries using API data.
+- Provide product search, filtering, and sorting.
+- Implement reusable UI components and maintainable architecture.
+- Handle API requests, loading states, and errors.
+- Validate forms using React Hook Form and Zod.
+- Display inventory status and adjustment history.
 
-```sh
-# Using npm
+## 2. Features
+
+### Dashboard
+- Displays total products.
+- Displays total inventory units.
+- Shows low-stock products.
+- Shows out-of-stock products.
+- Retrieves dashboard information dynamically through the REST API.
+
+### Product Management
+- Create new products.
+- View product details.
+- Update existing product information.
+- Delete products with confirmation.
+- Retrieve product listings from the backend.
+- Maintain consistent product information across screens.
+
+### Product Discovery
+- Search products by name.
+- Search products by SKU.
+- Filter products by category.
+- Filter products by stock status.
+- Sort products by name.
+- Sort products by selling price.
+- Pull-to-refresh functionality.
+
+### Inventory Management
+- Display current stock quantities.
+- Display minimum stock thresholds.
+- Identify low-stock products.
+- Identify out-of-stock products.
+- Display inventory adjustment history retrieved from the API.
+
+**Stock status rules:**
+- **In Stock:** Current stock is greater than the minimum stock threshold.
+- **Low Stock:** Current stock is less than or equal to the minimum stock threshold.
+- **Out of Stock:** Current stock is zero.
+
+### Inventory History
+The application retrieves and displays inventory movement history through API integration.
+
+History information includes the available adjustment details returned by the backend.
+
+### Form Validation
+- React Hook Form for form management.
+- Zod for schema-based validation.
+- Reusable form components.
+- Validation feedback for invalid form inputs.
+
+### API and Error Handling
+- Centralized Axios configuration.
+- Request and response interceptors.
+- Bearer token authorization.
+- API timeout configuration.
+- Unauthorized response handling.
+- Server error handling.
+- Loading, empty, and error states.
+
+## 3. Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| React Native 0.88.1 | Mobile application development |
+| React 19.3 | UI rendering |
+| TypeScript 6 | Type safety |
+| Redux Toolkit | State management |
+| React Redux | Redux integration |
+| Redux Persist | State persistence |
+| AsyncStorage | Local storage |
+| React Navigation 7 | Application navigation |
+| Axios | REST API integration |
+| React Hook Form | Form management |
+| Zod | Form validation |
+| react-native-dotenv | Environment configuration |
+| date-fns | Date formatting |
+| Jest | Testing framework |
+
+## 4. Project Architecture
+
+The project follows a modular structure with separate directories for screens, components, navigation, services, state management, models, and validation schemas.
+
+```text
+Assessment/
+│
+├── assets/
+│   ├── Common/
+│   ├── Home/
+│   └── Products/
+│
+├── src/
+│   ├── Components/
+│   │
+│   ├── Models/
+│   │   ├── AuthModal.ts
+│   │   ├── HomeModal.ts
+│   │   ├── InventoryModel.ts
+│   │   └── ProductModel.ts
+│   │
+│   ├── Navigation/
+│   │   ├── BottomNavigation.tsx
+│   │   └── MainNavigation.tsx
+│   │
+│   ├── Redux/
+│   │   ├── reduxHooks.ts
+│   │   └── Store.tsx
+│   │
+│   ├── Schemas/
+│   │   ├── authSchema.ts
+│   │   └── productSchema.ts
+│   │
+│   ├── Screens/
+│   │   ├── Home.tsx
+│   │   └── Splash.tsx
+│   │
+│   ├── Services/
+│   │   ├── axiosClient.tsx
+│   │   ├── navigationServices.tsx
+│   │   └── serviceUrls.tsx
+│   │
+│   └── Utils/
+│       ├── mockData.ts
+│       └── stockUtils.ts
+│
+├── android/
+├── ios/
+├── App.tsx
+├── package.json
+├── tsconfig.json
+├── babel.config.js
+└── README.md
+```
+
+### Architecture Overview
+
+**Components:** Reusable UI components shared across application screens.
+
+**Screens:** Application screens responsible for displaying product and dashboard information.
+
+**Navigation:** Centralized navigation configuration using React Navigation.
+
+**Redux:** Centralized application state management using Redux Toolkit.
+
+**Models:** TypeScript models and interfaces for application data.
+
+**Schemas:** Zod validation schemas for authentication and product forms.
+
+**Services:** API configuration, Axios instance, endpoint management, and navigation services.
+
+**Utils:** Shared utility functions, stock-related calculations, and supporting data.
+
+## 5. API Integration
+
+The application communicates with a custom REST API using Axios.
+
+API calls are organized into a centralized service layer to avoid placing HTTP request logic directly inside UI components.
+
+### API Configuration
+
+The API base URL is configured using environment variables.
+
+Example:
+
+```env
+API_BASE_URL=https://your-backend-url.com/
+```
+
+### Configured API Endpoints
+
+| Module | Endpoint |
+|---|---|
+| Authentication | `api/auth/register` |
+| Login | `api/auth/login` |
+| Dashboard | `api/dashboard` |
+| Product listing | `api/products` |
+| Product details | `api/products` |
+| Add product | `api/products` |
+| Update product | `api/products` |
+| Delete product | `api/products` |
+| Product history | `api/products` |
+
+The actual HTTP methods and resource identifiers are determined by the backend API contract.
+
+### Axios Interceptors
+
+The centralized Axios instance handles:
+
+- Automatically attaching access tokens.
+- Setting common request headers.
+- Handling unauthorized responses.
+- Attempting access-token refresh.
+- Retrying failed requests after token refresh.
+- Handling multiple concurrent unauthorized requests using a request queue.
+- Displaying server error messages.
+
+The API timeout is configured to 15 seconds.
+
+## 6. State Management
+
+Redux Toolkit is used to manage application-wide state.
+
+The Redux architecture helps maintain consistent data across different screens and simplifies handling asynchronous API operations.
+
+Redux Persist and AsyncStorage dependencies are included for state persistence.
+
+## 7. Form Validation
+
+React Hook Form and Zod are used together to manage and validate product forms.
+
+This approach provides:
+
+- Centralized validation schemas.
+- Type-safe form handling.
+- Reusable form fields.
+- Validation error feedback.
+- Better separation of form logic and UI components.
+
+## 8. Installation and Setup
+
+### Prerequisites
+
+Make sure the development environment includes:
+
+- Node.js 22.11.0 or later.
+- npm or Yarn.
+- React Native CLI development environment.
+- Android Studio for Android development.
+- Xcode for iOS development (macOS).
+
+### Step 1: Clone the repository
+
+```bash
+git clone <YOUR_GITHUB_REPOSITORY_URL>
+```
+
+### Step 2: Navigate to the project
+
+```bash
+cd Assessment
+```
+
+### Step 3: Install dependencies
+
+Using npm:
+
+```bash
+npm install
+```
+
+Or using Yarn:
+
+```bash
+yarn install
+```
+
+### Step 4: Configure environment variables
+
+Create a `.env` file in the project root.
+
+```env
+API_BASE_URL=https://your-backend-url.com/
+```
+
+Replace the placeholder with your actual backend API base URL.
+
+Do not commit private API credentials or production secrets to the repository.
+
+### Step 5: Start Metro
+
+```bash
 npm start
-
-# OR using Yarn
-yarn start
 ```
 
-## Step 2: Build and run your app
+### Step 6: Run the Android application
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
-
-### Android
-
-```sh
-# Using npm
+```bash
 npm run android
-
-# OR using Yarn
-yarn android
 ```
 
-### iOS
+### Step 7: Run the iOS application
 
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
+Install CocoaPods dependencies if required:
 
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
-
-```sh
-bundle install
+```bash
+cd ios
+pod install
+cd ..
 ```
 
-Then, and every time you update your native dependencies, run:
+Then run:
 
-```sh
-bundle exec pod install
-```
-
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
-
-```sh
-# Using npm
+```bash
 npm run ios
-
-# OR using Yarn
-yarn ios
 ```
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+## 9. Available Scripts
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+| Command | Description |
+|---|---|
+| `npm start` | Starts Metro bundler |
+| `npm run android` | Runs the Android application |
+| `npm run ios` | Runs the iOS application |
+| `npm run lint` | Runs ESLint |
+| `npm test` | Runs Jest tests |
 
-## Step 3: Modify your app
+## 10. Business Logic
 
-Now that you have successfully run the app, let's make changes!
+The application includes the following business logic:
 
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
+- Dashboard summary values are retrieved dynamically from the backend.
+- Products can be searched using product names and SKUs.
+- Product lists support category and stock-status filtering.
+- Product lists can be sorted by name and price.
+- Stock status is determined using current stock and minimum stock values.
+- Product creation and modification are handled through API integration.
+- Product deletion requires user confirmation.
+- Inventory history is retrieved through the backend API.
 
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
+## 11. Assumptions and Technical Decisions
 
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
+- A custom REST API is used as the backend.
+- API calls are centralized through an Axios service layer.
+- Redux Toolkit is used for application state management.
+- TypeScript is used to improve code maintainability and type safety.
+- Zod schemas are used for form validation.
+- Reusable components are preferred to reduce code duplication.
+- Dashboard information is retrieved dynamically rather than hardcoded.
 
-## Congratulations! :tada:
+## 12. Known Limitations
 
-You've successfully run and modified your React Native App. :partying_face:
+The following functionality can be considered for future improvements:
 
-### Now what?
+- Implement stock increase and decrease operations.
+- Add stock adjustment reasons.
+- Maintain complete inventory adjustment workflows.
+- Add automated unit and integration test coverage.
+- Improve offline support and network recovery.
 
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
+## 13. Future Improvements
 
-# Troubleshooting
+- Implement complete inventory adjustment functionality.
+- Add comprehensive test coverage using Jest and React Native Testing Library.
+- Improve offline data synchronization.
+- Add advanced product analytics.
+- Improve inventory reporting and export functionality.
+- Add role-based access control.
 
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
+## 14. Conclusion
 
-# Learn More
+This project demonstrates practical React Native development using TypeScript, Redux Toolkit, REST API integration, reusable components, and schema-based form validation.
 
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+The application focuses on maintainability, structured API communication, consistent state management, and a user-friendly mobile experience.

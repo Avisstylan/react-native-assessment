@@ -35,6 +35,7 @@ local.properties
 !debug.keystore
 .kotlin/
 
+
 # node.js
 #
 node_modules/
@@ -73,3 +74,26 @@ yarn-error.log
 !.yarn/releases
 !.yarn/sdks
 !.yarn/versions
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Android build artifacts
+android/app/build/
+android/.gradle/
+
+# React Native temporary files
+*.orig
+*.rej
+
+# IDE
+.vscode/*
+!.vscode/extensions.json
